@@ -1,0 +1,82 @@
+import { useEffect, useState } from "react";
+import { BrowserRouter, NavLink, Route, Routes } from "react-router-dom";
+import { Activity, CheckSquare, FlaskConical, Settings, Wrench } from "lucide-react";
+import { api } from "./api/client";
+import { SettingsModal } from "./components/SettingsModal";
+import { ApprovalsQueue } from "./pages/ApprovalsQueue";
+import { EvalsExplorer } from "./pages/EvalsExplorer";
+import { RunsDashboard } from "./pages/RunsDashboard";
+import { ToolsRegistry } from "./pages/ToolsRegistry";
+import { TraceViewer } from "./pages/TraceViewer";
+
+export function App() {
+  const [pendingCount, setPendingCount] = useState(0);
+  const [showSettings, setShowSettings] = useState(false);
+
+  useEffect(() => {
+    const poll = () => {
+      void api
+        .listPendingApprovals()
+        .then((d) => setPendingCount(d.approvals.length))
+        .catch(() => {});
+    };
+    poll();
+    const id = setInterval(poll, 5000);
+    return () => clearInterval(id);
+  }, []);
+
+  const navCls = ({ isActive }: { isActive: boolean }) =>
+    `inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-sm font-medium transition ${
+      isActive ? "bg-sky-600/20 text-sky-300" : "text-slate-400 hover:text-slate-100"
+    }`;
+
+  return (
+    <BrowserRouter>
+      <div className="min-h-screen flex flex-col">
+        <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur px-6 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-6">
+            <span className="font-mono font-bold text-sky-400 tracking-tight">X2 AgentKernel</span>
+            <nav className="flex items-center gap-1">
+              <NavLink to="/" end className={navCls}>
+                <Activity className="h-4 w-4" /> Runs
+              </NavLink>
+              <NavLink to="/approvals" className={navCls}>
+                <CheckSquare className="h-4 w-4" /> Approvals
+                {pendingCount > 0 && (
+                  <span className="ml-1 rounded-full bg-amber-500 px-1.5 py-0.2 text-[10px] font-bold text-slate-950">
+                    {pendingCount}
+                  </span>
+                )}
+              </NavLink>
+              <NavLink to="/evals" className={navCls}>
+                <FlaskConical className="h-4 w-4" /> Evals
+              </NavLink>
+              <NavLink to="/tools" className={navCls}>
+                <Wrench className="h-4 w-4" /> Tools
+              </NavLink>
+            </nav>
+          </div>
+          <button
+            onClick={() => setShowSettings(true)}
+            className="inline-flex items-center gap-1.5 rounded border border-slate-700 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
+          >
+            <Settings className="h-3.5 w-3.5" /> API Settings
+          </button>
+        </header>
+
+        <main className="flex-1 max-w-7xl w-full mx-auto p-6">
+          <Routes>
+            <Route path="/" element={<RunsDashboard />} />
+            <Route path="/runs/:runId" element={<TraceViewer />} />
+            <Route path="/approvals" element={<ApprovalsQueue />} />
+            <Route path="/evals" element={<EvalsExplorer />} />
+            <Route path="/tools" element={<ToolsRegistry />} />
+          </Routes>
+        </main>
+      </div>
+      {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
+    </BrowserRouter>
+  );
+}
+
+export default App;
