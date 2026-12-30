@@ -1,0 +1,21 @@
+groups:
+  - name: x2-runtime-alerts
+    rules:
+      - alert: HighRunFailureRate
+        expr: rate(x2_runs_total{status="FAILED"}[5m]) > 0.1
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          summary: "High agent run failure rate"
+      - alert: PendingApprovalsBacklog
+        expr: x2_approvals_pending > 10
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Pending human approvals backlog > 10"
+      - alert: PolicyInjectionSpike
+        expr: rate(x2_policy_decisions_total{decision="DENY"}[5m]) > 0.2
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "Spike in policy DENY decisions (possible injection attack)"

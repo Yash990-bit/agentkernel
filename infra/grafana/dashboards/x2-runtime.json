@@ -1,0 +1,22 @@
+{
+  "title": "X2 AgentKernel Runtime",
+  "uid": "x2-runtime",
+  "schemaVersion": 39,
+  "panels": [
+    {
+      "title": "Active Runs",
+      "type": "stat",
+      "targets": [{ "expr": "x2_active_runs" }]
+    },
+    {
+      "title": "Runs Total by Status",
+      "type": "timeseries",
+      "targets": [{ "expr": "sum by (status) (rate(x2_runs_total[5m]))" }]
+    },
+    {
+      "title": "Policy Decisions",
+      "type": "timeseries",
+      "targets": [{ "expr": "sum by (decision, rule_id) (rate(x2_policy_decisions_total[5m]))" }]
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: x2-agentkernel
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: x2-config
+  namespace: x2-agentkernel
+data:
+  APP_ENV: "production"
+  SANDBOX_MODE: "docker"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: x2-secrets
+  namespace: x2-agentkernel
+type: Opaque
+stringData:
+  RUNTIME_API_KEYS: "replace-with-real-api-key"
+  RUNTIME_DATABASE_URL: "postgresql+asyncpg://agent_runtime:replace@postgres-runtime:5432/agentkernel_runtime"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: x2-backend
+  namespace: x2-agentkernel
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: x2-backend }
+  template:
+    metadata:
+      labels: { app: x2-backend }
+    spec:
+      containers:
+        - name: backend
+          image: ghcr.io/yash990-bit/agentkernel-backend:0.1.0
+          ports: [{ containerPort: 8000 }]
+          envFrom:
+            - configMapRef: { name: x2-config }
+            - secretRef: { name: x2-secrets }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: x2-backend
+  namespace: x2-agentkernel
+spec:
+  selector: { app: x2-backend }
+  ports: [{ port: 8000, targetPort: 8000 }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: x2-backend-hpa
+  namespace: x2-agentkernel
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: x2-backend
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: { type: Utilization, averageUtilization: 70 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: x2-backend-netpol
+  namespace: x2-agentkernel
+spec:
+  podSelector:
+    matchLabels: { app: x2-backend }
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - protocol: TCP
+          port: 5432
+        - protocol: TCP
+          port: 443

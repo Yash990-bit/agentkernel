@@ -12,10 +12,16 @@ from app.api.deps import get_container
 from app.api.middleware import RequestContextMiddleware, TokenBucketRateLimiter
 from app.api.v1 import approvals, evals, health, runs, tools
 from app.db.session import demo_ro_engine, runtime_engine
+from app.observability.logging import configure_logging
+from app.observability.sentry import init_sentry
+from app.observability.tracing import init_tracing
 
 
 @asynccontextmanager
-async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
+async def lifespan(app_instance: FastAPI) -> AsyncGenerator[None, None]:
+    configure_logging()
+    init_tracing(app_instance)
+    init_sentry()
     container = get_container()
     yield
     await container.coordinator.shutdown()
