@@ -69,7 +69,13 @@ class FakeAsyncSession:
         return None
 
     async def execute(self, stmt: Any) -> _FakeExecuteResult:
-        # Extract run_id from compiled whereclause if present
+        entity = None
+        if hasattr(stmt, "column_descriptions") and stmt.column_descriptions:
+            entity = stmt.column_descriptions[0].get("entity")
+        if entity is Approval:
+            return _FakeExecuteResult(list(self._store.approvals.values()))
+        if entity is not None and entity is not RunStep:
+            return _FakeExecuteResult([])
         run_id = None
         for crit in getattr(stmt, "_where_criteria", ()):
             right = getattr(crit, "right", None)
