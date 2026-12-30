@@ -1,41 +1,43 @@
-# X2: Agent Runtime from Scratch (AgentKernel)
+# X2: AgentKernel — Agent Runtime from Scratch
 
 A production-grade AI agent runtime built **from scratch** on raw model APIs—without LangChain, LangGraph, CrewAI, AutoGen, PydanticAI, LlamaIndex Agents, or OpenAI Agents SDK.
 
-## Key Features
-- **Raw Step-by-Step Agent Loop:** Built directly on `httpx` + Pydantic v2 + PostgreSQL 16.
-- **Deterministic Security:** Provenance/taint tracking, `sqlglot` AST SQL validation, SSRF-safe web fetch, ephemeral Docker Python sandbox, and human-in-the-loop approval gates.
-- **Custom MCP Client:** Raw JSON-RPC client connecting to `mcp_demo_server`.
-- **Full Observability & Trace Viewer:** OpenTelemetry, Prometheus, Grafana, Loki, and a React + TypeScript + Tailwind trace UI.
-- **Evaluation & Load Testing:** 20-task evaluation suite and k6 concurrency tests.
+## Architecture
+```mermaid
+flowchart LR
+    UI["React Trace Viewer"] --> API["FastAPI Control Plane"]
+    API --> Loop["ReAct Agent Loop + Budgets"]
+    Loop --> Policy["Deterministic Policy & Taint Engine"]
+    Loop --> Ctx["Context Manager (tiktoken)"]
+    Loop --> Reg["JSON-Schema Tool Registry"]
+    Reg --> Tools["SQL (sqlglot) / File / Web (SSRF) / Docker Python / MCP"]
+```
 
-## Quick Start
-
+## Zero-API-Key Quickstart (`MockLLMProvider`)
 ```bash
-# 1. Copy environment template
-cp .env.example .env
+# 1. Backend
+cd backend && uv venv --python 3.12 .venv && .venv/bin/python -m pip install -e ".[dev]"
+.venv/bin/python -m pytest -v
 
-# 2. Install backend dependencies
-make setup
+# 2. Run 20-task evaluation suite (mock)
+cd .. && backend/.venv/bin/python -m evals.run_eval --provider mock --concurrency 5
 
-# 3. Run lint, typecheck, and unit tests
-make lint
-make typecheck
-make test
+# 3. Run 10-concurrent 30-step benchmark
+backend/.venv/bin/python loadtests/run_benchmark.py
+
+# 4. Frontend Trace Viewer
+cd frontend && npm install && npm run dev
+```
+
+## Ollama & OpenAI-Compatible Setup
+Set `LLM_PROVIDER=ollama` (or `openai_compat`), `LLM_BASE_URL`, `LLM_MODEL`, and `LLM_API_KEY` in `.env` (see [.env.example](file:///Users/yashraghubanshi/Desktop/agentkernel/.env.example)).
+
+## Production Docker Compose
+```bash
+docker compose -f infra/docker/docker-compose.yml --profile observability up -d
 ```
 
 ## Documentation
-- [Product Requirements Document (PRD)](docs/PRD.md)
-- [Architecture & Trust Boundaries](docs/ARCHITECTURE.md)
-- [Architecture Decision Records (ADRs)](docs/adr/)
-- [Concepts & Lessons](docs/CONCEPTS.md)
-- [Error Log](docs/ERRORS.md)
-
-## Commit Convention
-We follow Conventional Commits:
-- `feat:` new feature
-- `fix:` bug fix
-- `docs:` documentation only
-- `chore:` scaffolding, tooling, dependencies
-- `test:` tests and evals
-- `refactor:` code restructuring without behavior change
+- [PRD](docs/PRD.md) | [Architecture](docs/ARCHITECTURE.md) | [Database](docs/DATABASE.md) | [API](docs/API.md)
+- [Test & Load Report](docs/TEST_AND_LOAD_REPORT.md) | [Concepts](docs/CONCEPTS.md) | [Errors](docs/ERRORS.md)
+- [ADRs](docs/adr/)
