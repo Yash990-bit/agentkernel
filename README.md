@@ -30,7 +30,7 @@ cd frontend && npm install && npm run dev
 ```
 
 ## Ollama & OpenAI-Compatible Setup
-Set `LLM_PROVIDER=ollama` (or `openai_compat`), `LLM_BASE_URL`, `LLM_MODEL`, and `LLM_API_KEY` in `.env` (see [.env.example](file:///Users/yashraghubanshi/Desktop/agentkernel/.env.example)).
+Set `LLM_PROVIDER=ollama` (or `openai_compat`), `LLM_BASE_URL`, `LLM_MODEL`, and `LLM_API_KEY` in `.env` (see [.env.example](.env.example)).
 
 ## Production Docker Compose
 ```bash

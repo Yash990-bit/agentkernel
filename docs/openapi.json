@@ -1213,6 +1213,7 @@
             "default": 180
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "task"
