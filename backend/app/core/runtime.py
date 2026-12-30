@@ -47,6 +47,7 @@ class PolicyAction(enum.StrEnum):
 
 class PolicyDecision(BaseModel):
     action: PolicyAction
+    rule_id: str = "ALLOW_SAFE"
     reason: str = ""
     risk_level: str = "LOW"
 
@@ -168,7 +169,12 @@ class AgentRuntime:
         self._registry = registry
         self._session_factory = session_factory
         self._context_manager: ContextManagerProtocol = context_manager or ContextManager()
-        self._policy_engine = policy_engine or DefaultPolicyEngine()
+        if policy_engine is None:
+            from app.security.policy import PolicyEngine
+
+            self._policy_engine: PolicyEngineProtocol = PolicyEngine()
+        else:
+            self._policy_engine = policy_engine
         self._event_bus = event_bus or RunEventBus()
         self._workspace_root = workspace_root or Path("/tmp/agentkernel_workspaces")
         self._system_prompt = system_prompt
@@ -611,15 +617,19 @@ class AgentRuntime:
                         result = await self._registry.execute(tc.name, tc.arguments_raw, ctx)
                         tracker.record_tool_outcome(result.success)
 
+                        from app.security.sanitizer import detect_prompt_injection, redact_secrets
+
+                        safe_display = redact_secrets(result.display_text)
                         blob_ref: str | None = None
                         if result.is_truncated and result.full_output is not None:
+                            safe_full = redact_secrets(result.full_output)
                             blob = ToolPayloadBlob(
                                 id=uuid.uuid4(),
                                 run_id=run.id,
                                 step_id=tc_step.id,
                                 media_type="text/plain",
-                                byte_size=len(result.full_output.encode("utf-8")),
-                                full_content=result.full_output,
+                                byte_size=len(safe_full.encode("utf-8")),
+                                full_content=safe_full,
                             )
                             session.add(blob)
                             await session.flush()
@@ -628,7 +638,10 @@ class AgentRuntime:
                         if result.provenance == Provenance.UNTRUSTED_EXTERNAL:
                             run.taint_state = True
                             reasons = list(run.taint_reasons or [])
-                            reasons.append({"tool": tc.name, "step": step_num})
+                            inj_hits = detect_prompt_injection(safe_display)
+                            reasons.append(
+                                {"tool": tc.name, "step": step_num, "injection_hits": inj_hits}
+                            )
                             run.taint_reasons = reasons
 
                         res_step = await self._append_step(
@@ -636,7 +649,7 @@ class AgentRuntime:
                             run,
                             step_num,
                             StepType.TOOL_RESULT,
-                            content_text=result.display_text,
+                            content_text=safe_display,
                             tool_name=tc.name,
                             tool_call_id=tc.id,
                             provenance=result.provenance,
@@ -679,6 +692,9 @@ class AgentRuntime:
             if run is None:
                 return target_status
 
+            from app.security.sanitizer import redact_secrets
+
+            safe_err = redact_secrets(error_message)
             steps_res = await session.execute(
                 select(RunStep).where(RunStep.run_id == run.id).order_by(RunStep.step_number)
             )
@@ -690,14 +706,14 @@ class AgentRuntime:
                 run,
                 next_num,
                 StepType.ERROR,
-                content_text=error_message,
+                content_text=safe_err,
                 status=target_status.value,
             )
             validate_transition(run.status, target_status)
             run.status = target_status
-            run.error_message = error_message
+            run.error_message = safe_err
             run.failed_step_id = last_step_id or err_step.id
             run.finished_at = datetime.now(UTC)
             await session.commit()
-            await self._emit(run.id, "status", {"status": target_status.value, "error": error_message})
+            await self._emit(run.id, "status", {"status": target_status.value, "error": safe_err})
             return target_status
