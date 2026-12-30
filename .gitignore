@@ -1,0 +1,57 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+secrets/
+
+# Python & Virtualenvs
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+ENV/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+htmlcov/
+.coverage
+*.egg-info/
+dist/
+build/
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+
+# Local DB Dumps & Data
+*.sql
+*.dump
+*.sqlite
+*.sqlite3
+*.db
+infra/backups/*.tar.gz
+infra/backups/*.gz
+
+# Eval Caches & Generated Reports
+evals/.cache/
+evals/reports/*.json
+evals/reports/*.html
+evals/reports/*.csv
+!evals/reports/.gitkeep
+
+# OS & IDE
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo
