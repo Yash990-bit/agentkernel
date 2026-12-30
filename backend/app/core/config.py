@@ -58,10 +58,12 @@ class Settings(BaseSettings):
     DEFAULT_MAX_WALL_SECONDS: int = 180
     WEB_FETCH_TIMEOUT_SECONDS: int = 10
     WEB_FETCH_MAX_BYTES: int = 262144
+    WEB_FETCH_LOCAL_TEST_ALLOWLIST: list[str] = Field(default_factory=list)
 
     # --- Workspace & Sandbox ---
     WORKSPACE_ROOT: Path = Path("/tmp/agentkernel_workspaces")
     SANDBOX_MODE: Literal["docker", "local"] = "docker"
+    SANDBOX_ALLOW_SUBPROCESS_FALLBACK: bool = False
     SANDBOX_DOCKER_IMAGE: str = "python:3.12-slim"
     SANDBOX_TIMEOUT_SECONDS: int = 10
     SANDBOX_MEMORY_MB: int = 256
