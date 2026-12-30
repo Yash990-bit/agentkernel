@@ -14,6 +14,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 
 from app.core.budgets import BudgetExceededError, BudgetExceededReason, BudgetTracker, RunBudget
+from app.core.context import CompactionReport, ContextManager
 from app.core.events import RunEventBus
 from app.core.loop_detector import LoopDetector
 from app.core.state import validate_transition
@@ -80,14 +81,18 @@ class DefaultPolicyEngine:
 
 
 class ContextManagerProtocol(Protocol):
-    """Stubbed interface for Step 6 ContextManager."""
+    """Interface for ContextManager."""
 
     def build_messages(
         self,
         system_prompt: str,
         steps: list[RunStep],
         extra_hints: list[str] | None = None,
-    ) -> list[Message]: ...
+        *,
+        run: Run | None = None,
+        notes: list[Any] | None = None,
+        tool_specs: list[Any] | None = None,
+    ) -> tuple[list[Message], CompactionReport]: ...
 
 
 class DefaultContextManager:
@@ -162,7 +167,7 @@ class AgentRuntime:
         self._provider = provider
         self._registry = registry
         self._session_factory = session_factory
-        self._context_manager = context_manager or DefaultContextManager()
+        self._context_manager: ContextManagerProtocol = context_manager or ContextManager()
         self._policy_engine = policy_engine or DefaultPolicyEngine()
         self._event_bus = event_bus or RunEventBus()
         self._workspace_root = workspace_root or Path("/tmp/agentkernel_workspaces")
@@ -416,13 +421,38 @@ class AgentRuntime:
                     tracker.check_can_proceed()
 
                     # 3. Build context & call LLM
-                    messages = self._context_manager.build_messages(
-                        self._system_prompt, steps, extra_hints=extra_hints
+                    tool_defs = self._registry.export_for_llm()
+                    messages, compaction = self._context_manager.build_messages(
+                        self._system_prompt,
+                        steps,
+                        extra_hints=extra_hints,
+                        run=run,
+                        tool_specs=tool_defs,
                     )
                     extra_hints.clear()
+                    if compaction.compacted:
+                        comp_step = await self._append_step(
+                            session,
+                            run,
+                            step_num,
+                            StepType.CONTEXT_COMPACTION,
+                            content_text=(
+                                f"Compacted {compaction.turns_compacted} turns: "
+                                f"{compaction.tokens_before} -> {compaction.tokens_after} tokens"
+                            ),
+                            raw_payload={
+                                "tokens_before": compaction.tokens_before,
+                                "tokens_after": compaction.tokens_after,
+                                "turns_compacted": compaction.turns_compacted,
+                                "blob_refs": compaction.blob_refs,
+                            },
+                        )
+                        steps.append(comp_step)
+                        step_num += 1
+
                     llm_req = LLMRequest(
                         messages=messages,
-                        tools=self._registry.export_for_llm(),
+                        tools=tool_defs,
                         timeout_sec=max(1.0, tracker.remaining_wall_time_sec),
                     )
                     resp = await self._provider.complete(llm_req)
