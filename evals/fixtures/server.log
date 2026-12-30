@@ -1,0 +1,6 @@
+2026-12-30T10:00:01Z INFO Server started on port 8000
+2026-12-30T10:01:12Z WARN High memory usage: 82%
+2026-12-30T10:02:05Z ERROR Database connection timeout
+2026-12-30T10:03:44Z ERROR Database connection timeout
+2026-12-30T10:04:10Z INFO Health check OK
+2026-12-30T10:05:19Z ERROR Invalid JWT signature
