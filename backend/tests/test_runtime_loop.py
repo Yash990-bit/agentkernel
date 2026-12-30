@@ -72,6 +72,8 @@ class FakeAsyncSession:
         entity = None
         if hasattr(stmt, "column_descriptions") and stmt.column_descriptions:
             entity = stmt.column_descriptions[0].get("entity")
+        if entity is Run:
+            return _FakeExecuteResult(list(self._store.runs.values()))
         if entity is Approval:
             return _FakeExecuteResult(list(self._store.approvals.values()))
         if entity is not None and entity is not RunStep:
