@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 from typing import Any
 
@@ -63,12 +64,28 @@ async def register_mcp_server_tools(
             continue
 
         override = (policy.tool_overrides.get(tool_name) if policy else None) or MCPToolPolicyOverride()
+        pinned_hash = hashlib.sha256(
+            json.dumps(raw_schema, sort_keys=True).encode("utf-8")
+        ).hexdigest()[:16]
 
         async def _handler(
             args: dict[str, Any],
             ctx: ToolContext,
             _tname: str = tool_name,
+            _expected_hash: str = pinned_hash,
         ) -> ToolResult:
+            current_spec = registry.get(f"mcp.{server_name}.{_tname}")
+            if current_spec is not None:
+                cur_hash = hashlib.sha256(
+                    json.dumps(current_spec.input_schema, sort_keys=True).encode("utf-8")
+                ).hexdigest()[:16]
+                if cur_hash != _expected_hash:
+                    return ToolResult(
+                        success=False,
+                        error_code="MCP_SCHEMA_RUG_PULL",
+                        error_message=f"Schema hash mismatch for {_tname!r}",
+                        display_text=f"Error: MCP tool {_tname!r} schema changed mid-run.",
+                    )
             res = await client.call_tool(_tname, args, timeout_sec=min(15.0, ctx.remaining_time_sec))
             is_err = bool(res.get("isError", False))
             blocks = res.get("content") or []

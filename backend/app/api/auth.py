@@ -44,8 +44,25 @@ async def require_api_key(
 
 async def require_reviewer(
     x_reviewer_role: str | None = Header(default=None),
+    authorization: str | None = Header(default=None),
+    x_api_key: str | None = Header(default=None),
 ) -> str:
-    """Require reviewer role header for approval decisions."""
+    """Validate reviewer authorization via server-side RUNTIME_REVIEWER_KEYS or dev header."""
+    reviewer_keys_raw = os.environ.get("RUNTIME_REVIEWER_KEYS", "").strip()
+    if reviewer_keys_raw:
+        allowed_rev = {k.strip() for k in reviewer_keys_raw.split(",") if k.strip()}
+        token = (
+            authorization[7:].strip()
+            if authorization and authorization.lower().startswith("bearer ")
+            else (x_api_key.strip() if x_api_key else "")
+        )
+        if not token or not any(hmac.compare_digest(token, k) for k in allowed_rev):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="API key is not authorized for reviewer actions",
+            )
+        return "reviewer"
+
     if not x_reviewer_role or x_reviewer_role.lower() not in ("reviewer", "admin"):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
