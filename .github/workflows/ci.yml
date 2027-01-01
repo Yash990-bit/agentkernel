@@ -18,10 +18,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: cd backend && pip install -e ".[dev]"
-      - run: cd backend && ruff check app tests ../evals
-      - run: cd backend && mypy app ../evals/scorer.py ../evals/mock_web_server.py
-      - run: cd backend && pytest -v
-      - run: python -m evals.run_eval --provider mock --concurrency 5
+      - run: cd backend && python -m ruff check app tests ../evals
+      - run: cd backend && python -m mypy app ../evals/scorer.py ../evals/mock_web_server.py ../evals/run_eval.py
+      - run: cd backend && python -m pytest -v
+      - run: PYTHONPATH=backend backend_dummy=1 python -m evals.run_eval --provider mock --concurrency 5
 
   frontend:
     runs-on: ubuntu-latest
