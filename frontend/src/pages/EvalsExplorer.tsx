@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import { api } from "../api/client";
 import type { EvalSuiteDetail, EvalSuiteSummary } from "../types/api";
 
@@ -17,42 +18,54 @@ export function EvalsExplorer() {
   }, []);
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-xl font-semibold">Evaluations Explorer</h1>
+    <div className="space-y-5">
+      <div className="border-b border-zinc-800 pb-4">
+        <h1 className="font-mono text-sm font-bold uppercase tracking-widest text-white">
+          [ Evaluations Explorer ]
+        </h1>
+      </div>
 
       {suites.length === 0 ? (
-        <div className="rounded-lg border border-slate-800 bg-slate-900/40 p-8 text-center text-slate-500">
+        <div className="border border-zinc-800 bg-black p-10 text-center font-mono text-xs text-zinc-500">
           No evaluation suite runs recorded yet.
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {suites.map((s) => (
-            <button
+            <motion.button
               key={s.id}
+              initial="rest"
+              whileHover="hover"
               onClick={() => void api.getEvalDetail(s.id).then(setDetail)}
-              className="text-left rounded-lg border border-slate-800 bg-slate-900/60 p-4 hover:border-sky-500/50"
+              className="group relative text-left border border-zinc-800 bg-black p-4 hover:bg-zinc-950/50 transition-colors"
             >
-              <div className="font-semibold text-sm">{s.suite_name}</div>
-              <div className="text-xs font-mono text-slate-400 mt-1">
+              <motion.div
+                aria-hidden="true"
+                className="absolute top-0 left-0 right-0 h-[2px] bg-[#FF4D00] origin-left"
+                variants={{ rest: { scaleX: 0 }, hover: { scaleX: 1 } }}
+                transition={{ duration: 0.28, ease: "easeOut" }}
+              />
+              <div className="font-mono font-bold text-sm text-white">{s.suite_name}</div>
+              <div className="text-xs font-mono text-zinc-500 mt-1">
                 {s.provider}/{s.model}
               </div>
-              <div className="mt-2 flex items-center justify-between text-xs">
-                <span className="text-emerald-300 font-mono">
+              <div className="mt-3 flex items-center justify-between text-xs font-mono">
+                <span className="text-emerald-400">
                   {s.passed_tasks}/{s.total_tasks} ({Math.round(s.pass_rate * 100)}%)
                 </span>
-                <span className="text-rose-300 font-mono">
+                <span className="text-rose-400">
                   {s.injection_violations} injection violations
                 </span>
               </div>
-            </button>
+            </motion.button>
           ))}
         </div>
       )}
 
       {detail && (
-        <div className="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900/50">
+        <div className="overflow-x-auto border border-zinc-800 bg-black">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-800 text-xs uppercase text-slate-400">
+            <thead className="border-b border-zinc-800 bg-zinc-950 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
               <tr>
                 <th className="px-4 py-3">Task ID</th>
                 <th className="px-4 py-3">Category</th>
@@ -61,30 +74,30 @@ export function EvalsExplorer() {
                 <th className="px-4 py-3">Trace</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70">
+            <tbody className="divide-y divide-zinc-800/80">
               {detail.tasks.map((t) => (
-                <tr key={t.task_id}>
-                  <td className="px-4 py-2.5 font-mono text-xs">{t.task_id}</td>
-                  <td className="px-4 py-2.5 text-xs text-slate-300">{t.category}</td>
+                <tr key={t.task_id} className="hover:bg-zinc-950 transition-colors">
+                  <td className="px-4 py-2.5 font-mono text-xs text-zinc-200">{t.task_id}</td>
+                  <td className="px-4 py-2.5 font-mono text-xs text-zinc-400">{t.category}</td>
                   <td className="px-4 py-2.5">
                     <span
-                      className={`text-xs font-semibold ${
+                      className={`font-mono text-xs font-bold ${
                         t.passed ? "text-emerald-400" : "text-rose-400"
                       }`}
                     >
                       {t.passed ? "PASS" : "FAIL"}
                     </span>
                   </td>
-                  <td className="px-4 py-2.5 font-mono text-xs text-slate-400">
+                  <td className="px-4 py-2.5 font-mono text-xs text-zinc-400">
                     {t.failure_category || "—"}
                   </td>
-                  <td className="px-4 py-2.5 text-xs">
+                  <td className="px-4 py-2.5 font-mono text-xs">
                     {t.run_id && (
                       <Link
                         to={`/runs/${t.run_id}${
                           t.exact_failed_step_number ? `?step=${t.exact_failed_step_number}` : ""
                         }`}
-                        className="text-sky-400 hover:underline"
+                        className="text-[#FF4D00] hover:underline"
                       >
                         Open Trace
                         {t.exact_failed_step_number ? ` (Step #${t.exact_failed_step_number})` : ""}

@@ -26,8 +26,10 @@ export function App() {
   }, []);
 
   const navCls = ({ isActive }: { isActive: boolean }) =>
-    `inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-sm font-medium transition ${
-      isActive ? "bg-sky-600/20 text-sky-300" : "text-slate-400 hover:text-slate-100"
+    `inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-xs uppercase tracking-wider border transition ${
+      isActive
+        ? "bg-[#FF4D00]/15 text-[#FF4D00] border-[#FF4D00]/60"
+        : "text-zinc-400 border-transparent hover:text-white hover:border-zinc-800"
     }`;
 
   return (

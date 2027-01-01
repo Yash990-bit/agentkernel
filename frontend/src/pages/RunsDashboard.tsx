@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Plus, RefreshCw, XCircle } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronDown, Plus, RefreshCw, XCircle } from "lucide-react";
 import { api } from "../api/client";
 import { StatusBadge, TaintBadge } from "../components/Badges";
 import { ArchitectureStack } from "../components/ArchitectureStack";
@@ -16,6 +17,7 @@ export function RunsDashboard() {
   const [filter, setFilter] = useState("ALL");
   const [error, setError] = useState<string | null>(null);
   const [showNew, setShowNew] = useState(false);
+  const [providerOpen, setProviderOpen] = useState(false);
 
   const [task, setTask] = useState("");
   const [provider, setProvider] = useState("mock");
@@ -120,15 +122,35 @@ export function RunsDashboard() {
         <div className="flex items-center gap-2">
           <button
             onClick={() => void load()}
-            className="inline-flex items-center gap-1.5 border border-zinc-800 bg-black px-3 py-1.5 font-mono text-xs uppercase tracking-wider text-zinc-300 hover:border-zinc-600 transition"
+            className="group relative overflow-hidden inline-flex items-center gap-1.5 border border-zinc-800 bg-black px-3 py-1.5 font-mono text-xs uppercase tracking-wider text-zinc-300 hover:border-zinc-600 transition"
           >
-            <RefreshCw className="h-3.5 w-3.5" /> Refresh
+            <span
+              aria-hidden="true"
+              className="pixel-hover-bg pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+              style={{
+                backgroundImage: "radial-gradient(rgba(255,77,0,0.35) 1.3px, transparent 1.3px)",
+                backgroundSize: "5px 5px",
+              }}
+            />
+            <span className="relative z-10 inline-flex items-center gap-1.5">
+              <RefreshCw className="h-3.5 w-3.5" /> Refresh
+            </span>
           </button>
           <button
             onClick={() => setShowNew(true)}
-            className="inline-flex items-center gap-1.5 bg-[#FF4D00] hover:bg-[#e64500] px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-black transition"
+            className="group relative overflow-hidden inline-flex items-center gap-1.5 bg-[#FF4D00] px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-black transition"
           >
-            <Plus className="h-3.5 w-3.5" /> New Run
+            <span
+              aria-hidden="true"
+              className="pixel-hover-bg pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+              style={{
+                backgroundImage: "radial-gradient(rgba(0,0,0,0.45) 1.3px, transparent 1.3px)",
+                backgroundSize: "5px 5px",
+              }}
+            />
+            <span className="relative z-10 inline-flex items-center gap-1.5">
+              <Plus className="h-3.5 w-3.5" /> New Run
+            </span>
           </button>
         </div>
       </div>
@@ -216,12 +238,24 @@ export function RunsDashboard() {
         </table>
       </div>
 
-      {showNew && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-          <form
-            onSubmit={(e) => void handleCreate(e)}
-            className="w-full max-w-lg border border-zinc-800 bg-zinc-950 p-6 space-y-4 shadow-2xl"
+      <AnimatePresence>
+        {showNew && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 overflow-hidden"
           >
+            <PixelMatrixBackground />
+            <motion.form
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 10 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+              onSubmit={(e) => void handleCreate(e)}
+              className="relative z-10 w-full max-w-lg border border-zinc-800 bg-zinc-950 p-6 space-y-4 shadow-2xl"
+            >
             <h2 className="font-mono text-sm font-bold uppercase tracking-widest text-white border-b border-zinc-800 pb-3">
               [ Start New Agent Run ]
             </h2>
@@ -239,19 +273,61 @@ export function RunsDashboard() {
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div>
+              <div className="relative">
                 <label className="block font-mono text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5">
                   Provider
                 </label>
-                <select
-                  value={provider}
-                  onChange={(e) => setProvider(e.target.value)}
-                  className="w-full border border-zinc-800 bg-black px-2.5 py-2 text-sm text-zinc-100 font-mono focus:border-[#FF4D00] focus:outline-none"
+                <button
+                  type="button"
+                  onClick={() => setProviderOpen((o) => !o)}
+                  className="w-full flex items-center justify-between border border-zinc-800 bg-black px-2.5 py-2 text-xs text-zinc-100 font-mono focus:border-[#FF4D00] focus:outline-none"
                 >
-                  <option value="mock">mock</option>
-                  <option value="ollama">ollama</option>
-                  <option value="openai_compat">openai_compat</option>
-                </select>
+                  <span>
+                    {provider === "mock"
+                      ? "mock (deterministic)"
+                      : provider === "ollama"
+                      ? "ollama (local)"
+                      : "openai_compat (Groq / OpenAI)"}
+                  </span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 text-zinc-400 transition-transform ${
+                      providerOpen ? "rotate-180 text-[#FF4D00]" : ""
+                    }`}
+                  />
+                </button>
+                <AnimatePresence>
+                  {providerOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.15 }}
+                      className="absolute left-0 right-0 mt-1 z-20 border border-zinc-800 bg-black shadow-2xl divide-y divide-zinc-800/80"
+                    >
+                      {[
+                        { val: "mock", label: "mock (deterministic)" },
+                        { val: "ollama", label: "ollama (local)" },
+                        { val: "openai_compat", label: "openai_compat (Groq / OpenAI)" },
+                      ].map((opt) => (
+                        <button
+                          key={opt.val}
+                          type="button"
+                          onClick={() => {
+                            setProvider(opt.val);
+                            setProviderOpen(false);
+                          }}
+                          className={`w-full text-left px-3 py-2 font-mono text-xs transition-colors ${
+                            provider === opt.val
+                              ? "bg-[#FF4D00]/15 text-[#FF4D00] font-bold"
+                              : "text-zinc-300 hover:bg-zinc-900 hover:text-white"
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
               <div>
                 <label className="block font-mono text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5">
@@ -292,14 +368,16 @@ export function RunsDashboard() {
                 />
               </div>
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Wall Sec</label>
+                <label className="block font-mono text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5">
+                  Wall Sec
+                </label>
                 <input
                   type="number"
                   min={5}
                   max={1800}
                   value={timeBudget}
                   onChange={(e) => setTimeBudget(Number(e.target.value))}
-                  className="w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm font-mono"
+                  className="w-full border border-zinc-800 bg-black px-2.5 py-1.5 text-sm text-zinc-100 font-mono focus:border-[#FF4D00] focus:outline-none"
                 />
               </div>
             </div>
@@ -307,20 +385,37 @@ export function RunsDashboard() {
               <button
                 type="button"
                 onClick={() => setShowNew(false)}
-                className="rounded border border-slate-700 px-3 py-1.5 text-sm hover:bg-slate-800"
+                className="group relative overflow-hidden border border-zinc-800 bg-black px-4 py-2 font-mono text-xs uppercase tracking-wider text-zinc-300 hover:border-zinc-600 transition"
               >
-                Cancel
+                <span
+                  aria-hidden="true"
+                  className="pixel-hover-bg pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                  style={{
+                    backgroundImage: "radial-gradient(rgba(255,77,0,0.35) 1.3px, transparent 1.3px)",
+                    backgroundSize: "5px 5px",
+                  }}
+                />
+                <span className="relative z-10">Cancel</span>
               </button>
               <button
                 type="submit"
-                className="rounded bg-sky-600 px-4 py-1.5 text-sm font-medium hover:bg-sky-500"
+                className="group relative overflow-hidden bg-[#FF4D00] px-5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-black transition"
               >
-                Launch Run
+                <span
+                  aria-hidden="true"
+                  className="pixel-hover-bg pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                  style={{
+                    backgroundImage: "radial-gradient(rgba(0,0,0,0.45) 1.3px, transparent 1.3px)",
+                    backgroundSize: "5px 5px",
+                  }}
+                />
+                <span className="relative z-10">Launch Run</span>
               </button>
             </div>
-          </form>
-        </div>
+          </motion.form>
+        </motion.div>
       )}
+      </AnimatePresence>
     </div>
   );
 }

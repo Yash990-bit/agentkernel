@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import { CheckCircle, XCircle } from "lucide-react";
 import { api } from "../api/client";
 import { RiskBadge } from "../components/Badges";
@@ -43,37 +44,50 @@ export function ApprovalsQueue() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">Pending Approvals</h1>
+    <div className="space-y-5">
+      <div className="flex items-center justify-between border-b border-zinc-800 pb-4">
+        <h1 className="font-mono text-sm font-bold uppercase tracking-widest text-white">
+          [ Pending Approvals ]
+        </h1>
         <input
           value={reviewer}
           onChange={(e) => setReviewer(e.target.value)}
           placeholder="Reviewer name"
-          className="rounded border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm"
+          className="border border-zinc-800 bg-black px-3 py-1.5 font-mono text-xs text-zinc-200 focus:border-[#FF4D00] focus:outline-none"
         />
       </div>
 
       {notice && (
-        <div className="rounded border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-300">
+        <div className="border border-amber-500/40 bg-amber-500/10 px-3 py-2 font-mono text-xs text-amber-300">
           {notice}
         </div>
       )}
 
       {items.length === 0 ? (
-        <div className="rounded-lg border border-slate-800 bg-slate-900/40 p-8 text-center text-slate-500">
+        <div className="border border-zinc-800 bg-black p-10 text-center font-mono text-xs text-zinc-500">
           No pending approvals.
         </div>
       ) : (
         <div className="space-y-3">
           {items.map((a) => (
-            <div key={a.id} className="rounded-lg border border-slate-800 bg-slate-900/60 p-4 space-y-3">
+            <motion.div
+              key={a.id}
+              initial="rest"
+              whileHover="hover"
+              className="group relative border border-zinc-800 bg-black p-4 space-y-3 hover:bg-zinc-950/50 transition-colors"
+            >
+              <motion.div
+                aria-hidden="true"
+                className="absolute top-0 left-0 right-0 h-[2px] bg-[#FF4D00] origin-left"
+                variants={{ rest: { scaleX: 0 }, hover: { scaleX: 1 } }}
+                transition={{ duration: 0.28, ease: "easeOut" }}
+              />
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <RiskBadge risk={a.risk_level} />
-                  <span className="font-mono text-sm font-semibold text-sky-300">{a.tool_name}</span>
+                  <span className="font-mono text-sm font-semibold text-[#FF4D00]">{a.tool_name}</span>
                   {a.run_id && (
-                    <Link to={`/runs/${a.run_id}`} className="text-xs text-slate-400 hover:underline">
+                    <Link to={`/runs/${a.run_id}`} className="font-mono text-xs text-zinc-400 hover:text-white hover:underline">
                       Run {a.run_id.slice(0, 8)}
                     </Link>
                   )}
@@ -82,16 +96,36 @@ export function ApprovalsQueue() {
                   <button
                     disabled={inFlight.has(a.id)}
                     onClick={() => void decide(a.id, "APPROVED")}
-                    className="inline-flex items-center gap-1 rounded bg-emerald-600 px-3 py-1.5 text-xs font-medium hover:bg-emerald-500 disabled:opacity-50"
+                    className="group relative overflow-hidden inline-flex items-center gap-1 bg-emerald-600 px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-black hover:bg-emerald-500 disabled:opacity-50"
                   >
-                    <CheckCircle className="h-3.5 w-3.5" /> Approve
+                    <span
+                      aria-hidden="true"
+                      className="pixel-hover-bg pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                      style={{
+                        backgroundImage: "radial-gradient(rgba(0,0,0,0.4) 1.3px, transparent 1.3px)",
+                        backgroundSize: "5px 5px",
+                      }}
+                    />
+                    <span className="relative z-10 inline-flex items-center gap-1">
+                      <CheckCircle className="h-3.5 w-3.5" /> Approve
+                    </span>
                   </button>
                   <button
                     disabled={inFlight.has(a.id)}
                     onClick={() => void decide(a.id, "REJECTED")}
-                    className="inline-flex items-center gap-1 rounded bg-rose-600 px-3 py-1.5 text-xs font-medium hover:bg-rose-500 disabled:opacity-50"
+                    className="group relative overflow-hidden inline-flex items-center gap-1 bg-rose-600 px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-white hover:bg-rose-500 disabled:opacity-50"
                   >
-                    <XCircle className="h-3.5 w-3.5" /> Reject
+                    <span
+                      aria-hidden="true"
+                      className="pixel-hover-bg pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                      style={{
+                        backgroundImage: "radial-gradient(rgba(0,0,0,0.4) 1.3px, transparent 1.3px)",
+                        backgroundSize: "5px 5px",
+                      }}
+                    />
+                    <span className="relative z-10 inline-flex items-center gap-1">
+                      <XCircle className="h-3.5 w-3.5" /> Reject
+                    </span>
                   </button>
                 </div>
               </div>
@@ -99,7 +133,7 @@ export function ApprovalsQueue() {
               <pre className="rounded bg-slate-950 p-2.5 text-xs font-mono border border-slate-800 overflow-x-auto">
                 {JSON.stringify(a.validated_args || {}, null, 2)}
               </pre>
-            </div>
+            </motion.div>
           ))}
         </div>
       )}

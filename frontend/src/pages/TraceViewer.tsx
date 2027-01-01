@@ -54,7 +54,7 @@ export function TraceViewer() {
   }, [load, run, runId]);
 
   if (!run || !trace) {
-    return <div className="p-6 text-slate-400">Loading trace...</div>;
+    return <div className="p-6 font-mono text-xs text-zinc-500">Loading trace...</div>;
   }
 
   const maxLatency = Math.max(1, ...trace.steps.map((s) => s.latency_ms || 0));
@@ -74,17 +74,17 @@ export function TraceViewer() {
   return (
     <div className="space-y-4">
       {/* Header Summary */}
-      <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-4 space-y-3">
+      <div className="border border-zinc-800 bg-black p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <StatusBadge status={run.status} />
               <TaintBadge tainted={run.taint_state} />
-              <span className="font-mono text-xs text-slate-400">
+              <span className="font-mono text-xs text-zinc-400">
                 {run.provider}/{run.model}
               </span>
             </div>
-            <h1 className="text-base font-semibold">{run.task}</h1>
+            <h1 className="text-base font-semibold text-white">{run.task}</h1>
           </div>
           <div className="flex items-center gap-2">
             {run.failed_step_id && (
