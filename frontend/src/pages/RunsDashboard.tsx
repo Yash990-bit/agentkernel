@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Plus, RefreshCw, XCircle } from "lucide-react";
 import { api } from "../api/client";
 import { StatusBadge, TaintBadge } from "../components/Badges";
+import { HeroTerminal, PixelMatrixBackground } from "../components/HeroTerminal";
 import type { RunSummary } from "../types/api";
 
 const FILTERS = ["ALL", "RUNNING", "AWAITING_APPROVAL", "COMPLETED", "FAILED", "BUDGET_EXCEEDED"];
@@ -53,9 +54,58 @@ export function RunsDashboard() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-8">
+      {/* E2B-Style Brutalist Hero + Interactive Terminal */}
+      <section className="relative overflow-hidden -mx-6 lg:-mx-12 px-6 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center py-10 lg:py-14">
+        <PixelMatrixBackground />
+        <div className="relative z-10 lg:col-span-5 space-y-5">
+          <div className="font-mono text-xs tracking-[0.2em] text-zinc-400 uppercase">
+            [ X2 AGENT KERNEL ]
+          </div>
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white uppercase leading-[0.95]">
+            Deterministic Agent Runtime
+          </h1>
+          <p className="text-base text-zinc-400 leading-relaxed max-w-md">
+            X2 runs framework-free AI agents on raw APIs with deterministic taint tracking,
+            Docker isolation, and step-level trace observability.
+          </p>
+          <div className="flex flex-wrap gap-3 pt-2">
+            <button
+              onClick={() => setShowNew(true)}
+              className="group relative overflow-hidden inline-flex items-center gap-2 bg-[#FF4D00] text-white font-mono text-xs font-bold uppercase tracking-widest px-6 py-3 transition"
+            >
+              <span
+                aria-hidden="true"
+                className="pixel-hover-bg pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                style={{
+                  backgroundImage: "radial-gradient(rgba(0,0,0,0.45) 1.3px, transparent 1.3px)",
+                  backgroundSize: "5px 5px",
+                }}
+              />
+              <span className="relative z-10">Start A Run</span>
+            </button>
+            <Link
+              to="/tools"
+              className="group relative overflow-hidden inline-flex items-center gap-2 border border-zinc-700 hover:border-white text-zinc-200 font-mono text-xs font-semibold uppercase tracking-widest px-6 py-3 transition"
+            >
+              <span
+                aria-hidden="true"
+                className="pixel-hover-bg pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                style={{
+                  backgroundImage: "radial-gradient(rgba(255,77,0,0.35) 1.3px, transparent 1.3px)",
+                  backgroundSize: "5px 5px",
+                }}
+              />
+              <span className="relative z-10">Tools Registry</span>
+            </Link>
+          </div>
+        </div>
+
+        <HeroTerminal />
+      </section>
+
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold">Agent Runs</h1>
+        <h2 className="text-lg font-mono font-semibold uppercase tracking-wider">Live Agent Runs</h2>
         <div className="flex items-center gap-2">
           <button
             onClick={() => void load()}

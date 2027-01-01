@@ -32,11 +32,13 @@ export function App() {
 
   return (
     <BrowserRouter>
-      <div className="min-h-screen flex flex-col">
-        <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur px-6 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-6">
-            <span className="font-mono font-bold text-sky-400 tracking-tight">X2 AgentKernel</span>
-            <nav className="flex items-center gap-1">
+      <div className="min-h-screen flex flex-col bg-black text-zinc-100">
+        <header className="border-b border-zinc-800 bg-black/95 backdrop-blur px-6 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-8">
+            <span className="font-mono font-bold text-white tracking-widest text-sm">
+              X2<span className="text-[#FF4D00]">_</span>KERNEL
+            </span>
+            <nav className="flex items-center gap-1 font-mono text-xs uppercase tracking-wider">
               <NavLink to="/" end className={navCls}>
                 <Activity className="h-4 w-4" /> Runs
               </NavLink>
@@ -64,7 +66,7 @@ export function App() {
           </button>
         </header>
 
-        <main className="flex-1 max-w-7xl w-full mx-auto p-6">
+        <main className="flex-1 w-full px-6 lg:px-12 py-6">
           <Routes>
             <Route path="/" element={<RunsDashboard />} />
             <Route path="/runs/:runId" element={<TraceViewer />} />
