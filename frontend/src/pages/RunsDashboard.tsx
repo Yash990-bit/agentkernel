@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Plus, RefreshCw, XCircle } from "lucide-react";
 import { api } from "../api/client";
@@ -13,8 +13,10 @@ import type { RunSummary } from "../types/api";
 const FILTERS = ["ALL", "RUNNING", "AWAITING_APPROVAL", "COMPLETED", "FAILED", "BUDGET_EXCEEDED"];
 
 export function RunsDashboard() {
+  const navigate = useNavigate();
   const [runs, setRuns] = useState<RunSummary[]>([]);
   const [filter, setFilter] = useState("ALL");
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showNew, setShowNew] = useState(false);
   const [providerOpen, setProviderOpen] = useState(false);
@@ -27,12 +29,15 @@ export function RunsDashboard() {
   const [timeBudget, setTimeBudget] = useState(180);
 
   const load = useCallback(async () => {
+    setRefreshing(true);
     try {
       const data = await api.listRuns(filter);
       setRuns(data.runs);
       setError(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to load runs");
+    } finally {
+      setRefreshing(false);
     }
   }, [filter]);
 
@@ -45,7 +50,7 @@ export function RunsDashboard() {
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     if (!task.trim()) return;
-    await api.createRun({
+    const created = await api.createRun({
       task,
       provider,
       model,
@@ -55,7 +60,7 @@ export function RunsDashboard() {
     });
     setTask("");
     setShowNew(false);
-    await load();
+    navigate(`/runs/${created.run_id}`);
   }
 
   return (
@@ -133,7 +138,8 @@ export function RunsDashboard() {
               }}
             />
             <span className="relative z-10 inline-flex items-center gap-1.5">
-              <RefreshCw className="h-3.5 w-3.5" /> Refresh
+              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin text-[#FF4D00]" : ""}`} />
+              Refresh
             </span>
           </button>
           <button

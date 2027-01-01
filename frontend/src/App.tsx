@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BrowserRouter, NavLink, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Link, NavLink, Route, Routes } from "react-router-dom";
 import { Activity, CheckSquare, FlaskConical, Settings, Wrench } from "lucide-react";
 import { api } from "./api/client";
 import { SettingsModal } from "./components/SettingsModal";
@@ -37,9 +37,12 @@ export function App() {
       <div className="min-h-screen flex flex-col bg-black text-zinc-100">
         <header className="border-b border-zinc-800 bg-black/95 backdrop-blur px-6 py-3 flex items-center justify-between">
           <div className="flex items-center gap-8">
-            <span className="font-mono font-bold text-white tracking-widest text-sm">
+            <Link
+              to="/"
+              className="font-mono font-bold text-white tracking-widest text-sm hover:opacity-80 transition-opacity"
+            >
               X2<span className="text-[#FF4D00]">_</span>KERNEL
-            </span>
+            </Link>
             <nav className="flex items-center gap-1 font-mono text-xs uppercase tracking-wider">
               <NavLink to="/" end className={navCls}>
                 <Activity className="h-4 w-4" /> Runs
