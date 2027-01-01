@@ -28,7 +28,7 @@ async def seed_demo_db() -> None:
     base_time = datetime(2026, 1, 1, tzinfo=UTC)
 
     async with engine.begin() as conn:
-        count = (await conn.execute(text("SELECT COUNT(*) FROM customers"))).scalar_one()
+        count: int = int((await conn.execute(text("SELECT COUNT(*) FROM customers"))).scalar_one())
         if count > 0:
             print(f"Demo DB already seeded ({count} customers). Skipping.")
             await engine.dispose()
