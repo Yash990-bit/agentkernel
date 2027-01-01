@@ -20,8 +20,8 @@ export function RunsDashboard() {
   const [providerOpen, setProviderOpen] = useState(false);
 
   const [task, setTask] = useState("");
-  const [provider, setProvider] = useState("mock");
-  const [model, setModel] = useState("mock-agent-v1");
+  const [provider, setProvider] = useState("openai_compat");
+  const [model, setModel] = useState("openai/gpt-oss-120b");
   const [stepBudget, setStepBudget] = useState(30);
   const [tokenBudget, setTokenBudget] = useState(60000);
   const [timeBudget, setTimeBudget] = useState(180);
