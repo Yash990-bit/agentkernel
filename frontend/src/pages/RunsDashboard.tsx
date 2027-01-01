@@ -4,6 +4,7 @@ import { Plus, RefreshCw, XCircle } from "lucide-react";
 import { api } from "../api/client";
 import { StatusBadge, TaintBadge } from "../components/Badges";
 import { ArchitectureStack } from "../components/ArchitectureStack";
+import { BenchmarkStrip } from "../components/BenchmarkStrip";
 import { HeroTerminal, PixelMatrixBackground } from "../components/HeroTerminal";
 import { KernelCapabilities } from "../components/KernelCapabilities";
 import type { RunSummary } from "../types/api";
@@ -109,6 +110,8 @@ export function RunsDashboard() {
       <ArchitectureStack />
 
       <KernelCapabilities />
+
+      <BenchmarkStrip />
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-zinc-800">
         <h2 className="text-sm font-mono font-bold uppercase tracking-widest text-zinc-200">

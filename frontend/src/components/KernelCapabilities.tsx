@@ -51,7 +51,7 @@ export function KernelCapabilities() {
 
             <div className="flex items-end justify-between gap-4">
               <div>
-                <h3 className="text-base font-bold text-white">Execution</h3>
+                <h3 className="text-base font-bold text-white">python_exec &amp; sql_query</h3>
                 <p className="text-xs text-zinc-400 mt-1">
                   Commands, code, Docker --network=none, and strict timeouts.
                 </p>
@@ -129,7 +129,7 @@ export function KernelCapabilities() {
 
             <div className="flex items-end justify-between gap-4">
               <div>
-                <h3 className="text-base font-bold text-white">Network</h3>
+                <h3 className="text-base font-bold text-white">web_fetch &amp; PolicyEngine</h3>
                 <p className="text-xs text-zinc-400 mt-1">
                   DNS-pinned egress, private IP blocking, under your policy.
                 </p>
@@ -175,7 +175,7 @@ export function KernelCapabilities() {
             </div>
             <div className="flex items-end justify-between gap-2">
               <div>
-                <h3 className="text-base font-bold text-white">Storage</h3>
+                <h3 className="text-base font-bold text-white">file_read / file_write</h3>
                 <p className="text-xs text-zinc-400 mt-1">
                   An isolated 0700 workspace with atomic writes.
                 </p>
@@ -234,7 +234,7 @@ export function KernelCapabilities() {
             </div>
             <div className="flex items-end justify-between gap-2">
               <div>
-                <h3 className="text-base font-bold text-white">Observability</h3>
+                <h3 className="text-base font-bold text-white">OTel &amp; Prometheus</h3>
                 <p className="text-xs text-zinc-400 mt-1">
                   OTel spans, Prometheus metrics, and step traces.
                 </p>
@@ -289,7 +289,7 @@ export function KernelCapabilities() {
             </div>
             <div className="flex items-end justify-between gap-2">
               <div>
-                <h3 className="text-base font-bold text-white">Secrets vault</h3>
+                <h3 className="text-base font-bold text-white">redact_secrets()</h3>
                 <p className="text-xs text-zinc-400 mt-1">
                   Keys your agent uses are never leaked to logs or SSE.
                 </p>
@@ -376,7 +376,7 @@ export function KernelCapabilities() {
           </div>
           <div className="flex items-end justify-between gap-4">
             <div>
-              <h3 className="text-base font-bold text-white">Lifecycle</h3>
+              <h3 className="text-base font-bold text-white">Approval Gate &amp; Compaction</h3>
               <p className="text-xs text-zinc-400 mt-1">
                 Pause for human approval, resume, compact context, and complete.
               </p>
