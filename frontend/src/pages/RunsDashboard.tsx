@@ -3,7 +3,9 @@ import { Link } from "react-router-dom";
 import { Plus, RefreshCw, XCircle } from "lucide-react";
 import { api } from "../api/client";
 import { StatusBadge, TaintBadge } from "../components/Badges";
+import { ArchitectureStack } from "../components/ArchitectureStack";
 import { HeroTerminal, PixelMatrixBackground } from "../components/HeroTerminal";
+import { KernelCapabilities } from "../components/KernelCapabilities";
 import type { RunSummary } from "../types/api";
 
 const FILTERS = ["ALL", "RUNNING", "AWAITING_APPROVAL", "COMPLETED", "FAILED", "BUDGET_EXCEEDED"];
@@ -104,20 +106,26 @@ export function RunsDashboard() {
         <HeroTerminal />
       </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-mono font-semibold uppercase tracking-wider">Live Agent Runs</h2>
+      <ArchitectureStack />
+
+      <KernelCapabilities />
+
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-zinc-800">
+        <h2 className="text-sm font-mono font-bold uppercase tracking-widest text-zinc-200">
+          [ Live Agent Runs ]
+        </h2>
         <div className="flex items-center gap-2">
           <button
             onClick={() => void load()}
-            className="inline-flex items-center gap-1.5 rounded border border-slate-700 px-3 py-1.5 text-sm hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 border border-zinc-800 bg-black px-3 py-1.5 font-mono text-xs uppercase tracking-wider text-zinc-300 hover:border-zinc-600 transition"
           >
-            <RefreshCw className="h-4 w-4" /> Refresh
+            <RefreshCw className="h-3.5 w-3.5" /> Refresh
           </button>
           <button
             onClick={() => setShowNew(true)}
-            className="inline-flex items-center gap-1.5 rounded bg-sky-600 px-3 py-1.5 text-sm font-medium hover:bg-sky-500"
+            className="inline-flex items-center gap-1.5 bg-[#FF4D00] hover:bg-[#e64500] px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-black transition"
           >
-            <Plus className="h-4 w-4" /> New Run
+            <Plus className="h-3.5 w-3.5" /> New Run
           </button>
         </div>
       </div>
@@ -127,10 +135,10 @@ export function RunsDashboard() {
           <button
             key={f}
             onClick={() => setFilter(f)}
-            className={`rounded-full px-3 py-1 text-xs font-medium border ${
+            className={`px-3 py-1 font-mono text-[11px] uppercase tracking-wider border transition ${
               filter === f
-                ? "bg-sky-600/20 text-sky-300 border-sky-500/40"
-                : "bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200"
+                ? "bg-zinc-900 text-white border-[#FF4D00]"
+                : "bg-black text-zinc-500 border-zinc-800 hover:text-zinc-300 hover:border-zinc-700"
             }`}
           >
             {f}
@@ -139,14 +147,14 @@ export function RunsDashboard() {
       </div>
 
       {error && (
-        <div className="rounded border border-rose-500/40 bg-rose-500/10 p-3 text-sm text-rose-300">
+        <div className="border border-rose-500/40 bg-rose-500/10 p-3 font-mono text-xs text-rose-300">
           {error}
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900/50">
+      <div className="overflow-x-auto border border-zinc-800 bg-black">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-800 text-xs uppercase text-slate-400">
+          <thead className="border-b border-zinc-800 bg-zinc-950 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
             <tr>
               <th className="px-4 py-3">Status</th>
               <th className="px-4 py-3">Taint</th>
@@ -157,9 +165,9 @@ export function RunsDashboard() {
               <th className="px-4 py-3 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/70">
+          <tbody className="divide-y divide-zinc-800/80">
             {runs.map((r) => (
-              <tr key={r.run_id} className="hover:bg-slate-900">
+              <tr key={r.run_id} className="hover:bg-zinc-950 transition-colors">
                 <td className="px-4 py-3">
                   <StatusBadge status={r.status} />
                 </td>
@@ -167,26 +175,26 @@ export function RunsDashboard() {
                   <TaintBadge tainted={r.taint_state} />
                 </td>
                 <td className="px-4 py-3 max-w-md truncate">
-                  <Link to={`/runs/${r.run_id}`} className="text-sky-400 hover:underline font-medium">
+                  <Link to={`/runs/${r.run_id}`} className="text-zinc-100 hover:text-[#FF4D00] font-medium transition-colors">
                     {r.task}
                   </Link>
                 </td>
-                <td className="px-4 py-3 font-mono text-xs text-slate-400">
+                <td className="px-4 py-3 font-mono text-xs text-zinc-400">
                   {r.provider}/{r.model}
                 </td>
-                <td className="px-4 py-3 font-mono text-xs">{r.steps_used}</td>
-                <td className="px-4 py-3 font-mono text-xs">{r.total_tokens.toLocaleString()}</td>
-                <td className="px-4 py-3 text-right space-x-2">
+                <td className="px-4 py-3 font-mono text-xs text-zinc-300">{r.steps_used}</td>
+                <td className="px-4 py-3 font-mono text-xs text-zinc-300">{r.total_tokens.toLocaleString()}</td>
+                <td className="px-4 py-3 text-right space-x-3 font-mono text-xs">
                   <Link
                     to={`/runs/${r.run_id}`}
-                    className="text-xs text-sky-400 hover:underline"
+                    className="text-[#FF4D00] hover:underline uppercase"
                   >
                     Trace
                   </Link>
                   {(r.status === "RUNNING" || r.status === "AWAITING_APPROVAL") && (
                     <button
                       onClick={() => void api.cancelRun(r.run_id).then(load)}
-                      className="inline-flex items-center gap-1 text-xs text-rose-400 hover:text-rose-300"
+                      className="inline-flex items-center gap-1 text-rose-400 hover:text-rose-300 uppercase"
                     >
                       <XCircle className="h-3.5 w-3.5" /> Cancel
                     </button>
@@ -196,8 +204,8 @@ export function RunsDashboard() {
             ))}
             {runs.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-slate-500">
-                  No runs found. Click &ldquo;New Run&rdquo; to start one.
+                <td colSpan={7} className="px-4 py-10 text-center font-mono text-xs text-zinc-500">
+                  No runs found. Click &ldquo;Start A Run&rdquo; or &ldquo;New Run&rdquo; to execute an agent.
                 </td>
               </tr>
             )}
@@ -206,30 +214,36 @@ export function RunsDashboard() {
       </div>
 
       {showNew && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
           <form
             onSubmit={(e) => void handleCreate(e)}
-            className="w-full max-w-lg rounded-lg border border-slate-800 bg-slate-900 p-5 space-y-4"
+            className="w-full max-w-lg border border-zinc-800 bg-zinc-950 p-6 space-y-4 shadow-2xl"
           >
-            <h2 className="text-lg font-semibold">Start New Agent Run</h2>
+            <h2 className="font-mono text-sm font-bold uppercase tracking-widest text-white border-b border-zinc-800 pb-3">
+              [ Start New Agent Run ]
+            </h2>
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Task Prompt</label>
+              <label className="block font-mono text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5">
+                Task Prompt
+              </label>
               <textarea
                 rows={3}
                 value={task}
                 onChange={(e) => setTask(e.target.value)}
                 required
                 placeholder="Analyze top 5 customers by revenue..."
-                className="w-full rounded border border-slate-700 bg-slate-950 p-2.5 text-sm"
+                className="w-full border border-zinc-800 bg-black p-2.5 text-sm text-zinc-100 focus:border-[#FF4D00] focus:outline-none"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Provider</label>
+                <label className="block font-mono text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5">
+                  Provider
+                </label>
                 <select
                   value={provider}
                   onChange={(e) => setProvider(e.target.value)}
-                  className="w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-2 text-sm"
+                  className="w-full border border-zinc-800 bg-black px-2.5 py-2 text-sm text-zinc-100 font-mono focus:border-[#FF4D00] focus:outline-none"
                 >
                   <option value="mock">mock</option>
                   <option value="ollama">ollama</option>
@@ -237,35 +251,41 @@ export function RunsDashboard() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Model</label>
+                <label className="block font-mono text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5">
+                  Model
+                </label>
                 <input
                   value={model}
                   onChange={(e) => setModel(e.target.value)}
-                  className="w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-2 text-sm font-mono"
+                  className="w-full border border-zinc-800 bg-black px-2.5 py-2 text-sm text-zinc-100 font-mono focus:border-[#FF4D00] focus:outline-none"
                 />
               </div>
             </div>
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Max Steps</label>
+                <label className="block font-mono text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5">
+                  Max Steps
+                </label>
                 <input
                   type="number"
                   min={1}
                   max={100}
                   value={stepBudget}
                   onChange={(e) => setStepBudget(Number(e.target.value))}
-                  className="w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm font-mono"
+                  className="w-full border border-zinc-800 bg-black px-2.5 py-1.5 text-sm text-zinc-100 font-mono focus:border-[#FF4D00] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Max Tokens</label>
+                <label className="block font-mono text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5">
+                  Max Tokens
+                </label>
                 <input
                   type="number"
                   min={100}
                   max={500000}
                   value={tokenBudget}
                   onChange={(e) => setTokenBudget(Number(e.target.value))}
-                  className="w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm font-mono"
+                  className="w-full border border-zinc-800 bg-black px-2.5 py-1.5 text-sm text-zinc-100 font-mono focus:border-[#FF4D00] focus:outline-none"
                 />
               </div>
               <div>
